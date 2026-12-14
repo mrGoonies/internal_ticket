@@ -4,8 +4,24 @@
 
 {% block content %}
 <section class="panel-card">
-  <p class="ticket-card__eyebrow">Panel de soporte</p>
-  <h1 style="font-family: var(--font-display); margin: 0 0 1.25rem;">Tickets</h1>
+  <div class="panel-header">
+    <div>
+      <p class="ticket-card__eyebrow">Panel de soporte</p>
+      <h1>Tickets</h1>
+    </div>
+    <a href="{% url 'tickets:crear_actividad' %}" class="btn-secondary">+ Nueva actividad</a>
+  </div>
+
+  <nav class="bandejas" aria-label="Frentes de trabajo pendientes">
+    <a href="{% querystring bandeja=None %}" class="bandeja {% if not filtros.bandeja %}is-active{% endif %}">
+      <span class="bandeja__total">Todo</span>Incluye resueltos y cerrados
+    </a>
+    {% for b in bandejas %}
+      <a href="{% querystring bandeja=b.clave %}" class="bandeja {% if filtros.bandeja == b.clave %}is-active{% endif %}">
+        <span class="bandeja__total">{{ b.total }}</span>{{ b.nombre }}
+      </a>
+    {% endfor %}
+  </nav>
 
   <div class="flow-filter">
     {% if conteos.todos %}
@@ -32,6 +48,7 @@
   </div>
 
   <form method="get" class="panel-filters">
+    {% if filtros.bandeja %}<input type="hidden" name="bandeja" value="{{ filtros.bandeja }}">{% endif %}
     <input type="text" name="q" placeholder="Buscar por codigo o titulo" value="{{ filtros.q }}">
     <select name="estado">
       <option value="">Todos los estados</option>
@@ -66,6 +83,7 @@
             <th>Prioridad</th>
             <th>Area</th>
             <th>Asignado</th>
+            <th>Compromiso</th>
             <th>Creado</th>
           </tr>
         </thead>
@@ -79,6 +97,10 @@
               <td><span class="badge is-{{ ticket.prioridad.nombre|lower }}">{{ ticket.prioridad.nombre }}</span></td>
               <td>{{ ticket.area_solicitante.nombre }}</td>
               <td>{{ ticket.agente_asignado|default:"Sin asignar" }}</td>
+              <td>
+                {% if ticket.fecha_compromiso %}{{ ticket.fecha_compromiso|date:"d-m-Y" }}{% else %}&mdash;{% endif %}
+                {% if ticket.vencido %}<span class="badge is-vencido">Vencido</span>{% endif %}
+              </td>
               <td>{{ ticket.fecha_creacion|date:"d-m-Y H:i" }}</td>
             </tr>
           {% endfor %}

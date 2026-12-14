@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva actividad - Panel de tickets{% endblock %}
+
+{% block content %}
+<p style="margin-bottom: 1rem;"><a href="{% url 'tickets:lista_tickets' %}">&larr; Volver al panel</a></p>
+
+<section class="panel-card">
+  <p class="ticket-card__eyebrow">Creada por TI</p>
+  <h1 style="font-family: var(--font-display); margin: 0 0 0.5rem;">Nueva actividad</h1>
+  <p class="hint" style="display:block; margin-bottom: 1.5rem;">
+    Para actividades de proyecto, seguimientos a proveedores o trabajo que no llego por el formulario.
+    No se envian correos al solicitante ni encuesta de satisfaccion.
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="error">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <div class="field-row">
+      {% include "tickets/_campo.html" with campo=form.tipo_solicitud %}
+      {% include "tickets/_campo.html" with campo=form.prioridad %}
+    </div>
+    {% include "tickets/_campo.html" with campo=form.titulo %}
+    {% include "tickets/_campo.html" with campo=form.descripcion %}
+    <div class="field-row">
+      {% include "tickets/_campo.html" with campo=form.categoria %}
+      {% include "tickets/_campo.html" with campo=form.area_solicitante %}
+    </div>
+    <div class="field-row">
+      {% include "tickets/_campo.html" with campo=form.agente_asignado %}
+      {% include "tickets/_campo.html" with campo=form.fecha_compromiso %}
+    </div>
+    <div class="field-row">
+      {% include "tickets/_campo.html" with campo=form.proyecto %}
+      {% include "tickets/_campo.html" with campo=form.proveedor %}
+    </div>
+    {% include "tickets/_campo.html" with campo=form.caso_proveedor %}
+    <button type="submit" class="btn-primary">Crear actividad</button>
+  </form>
+</section>
+{% endblock %}

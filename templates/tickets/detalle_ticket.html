@@ -15,7 +15,20 @@
       <span class="badge is-{{ ticket.prioridad.nombre|lower }}">{{ ticket.prioridad.nombre }}</span>
       <span class="badge">{{ ticket.get_tipo_solicitud_display }}</span>
       <span class="badge">{{ ticket.categoria.nombre }}</span>
+      {% if ticket.vencido %}<span class="badge is-vencido">Vencido</span>{% endif %}
     </div>
+
+    {% if ticket.proyecto or ticket.proveedor or ticket.fecha_compromiso or ticket.tarea_programada_id %}
+      <div class="detail-block">
+        <h2>Seguimiento</h2>
+        <p>
+          {% if ticket.fecha_compromiso %}Compromiso: <span {% if ticket.vencido %}class="vencido"{% endif %}>{{ ticket.fecha_compromiso|date:"d-m-Y" }}</span><br>{% endif %}
+          {% if ticket.proyecto %}Proyecto: <a href="{% url 'tickets:detalle_proyecto' pk=ticket.proyecto.pk %}">{{ ticket.proyecto }}</a><br>{% endif %}
+          {% if ticket.proveedor %}Proveedor: {{ ticket.proveedor }}{% if ticket.caso_proveedor %} &middot; caso {{ ticket.caso_proveedor }}{% endif %}{% if ticket.proveedor.contacto_email %} &middot; <a href="mailto:{{ ticket.proveedor.contacto_email }}">{{ ticket.proveedor.contacto_email }}</a>{% endif %}<br>{% endif %}
+          {% if ticket.tarea_programada_id %}Generado por la tarea programada {{ ticket.tarea_programada }}{% endif %}
+        </p>
+      </div>
+    {% endif %}
 
     <div class="detail-block">
       <h2>Descripcion</h2>
@@ -23,8 +36,8 @@
     </div>
 
     <div class="detail-block">
-      <h2>Solicitante</h2>
-      <p>{{ ticket.solicitante_nombre }} &middot; {{ ticket.solicitante_email }}<br>
+      <h2>{% if ticket.es_interno %}Creado por{% else %}Solicitante{% endif %}</h2>
+      <p>{{ ticket.solicitante_nombre|default:"&mdash;" }}{% if ticket.solicitante_email %} &middot; {{ ticket.solicitante_email }}{% endif %}<br>
       {{ ticket.area_solicitante.nombre }}</p>
     </div>
 
@@ -43,15 +56,18 @@
       <h2>Gestionar</h2>
       <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="accion" value="gestion">
         <div class="field-row">
-          <div class="field">
-            <label for="{{ form.estado.id_for_label }}">{{ form.estado.label }}</label>
-            {{ form.estado }}
-          </div>
-          <div class="field">
-            <label for="{{ form.agente_asignado.id_for_label }}">{{ form.agente_asignado.label }}</label>
-            {{ form.agente_asignado }}
-          </div>
+          {% include "tickets/_campo.html" with campo=form.estado %}
+          {% include "tickets/_campo.html" with campo=form.agente_asignado %}
+        </div>
+        <div class="field-row">
+          {% include "tickets/_campo.html" with campo=form.fecha_compromiso %}
+          {% include "tickets/_campo.html" with campo=form.proyecto %}
+        </div>
+        <div class="field-row">
+          {% include "tickets/_campo.html" with campo=form.proveedor %}
+          {% include "tickets/_campo.html" with campo=form.caso_proveedor %}
         </div>
         <div class="field">
           <label for="{{ form.solucion_aplicada.id_for_label }}">{{ form.solucion_aplicada.label }}</label>
@@ -65,9 +81,73 @@
         <button type="submit" class="btn-primary">Guardar cambios</button>
       </form>
     </div>
+
+    <div class="detail-block">
+      <h2>Escalamientos a otras areas</h2>
+      {% for esc in escalamientos %}
+        <div class="subcard">
+          <p>
+            <strong>{{ esc.area }}</strong> &middot; {{ esc.responsable_nombre }} ({{ esc.responsable_email }})
+            {% if esc.pendiente %}<span class="badge is-escalado">Pendiente</span>{% else %}<span class="badge is-resuelto">Respondido</span>{% endif %}
+          </p>
+          <p class="hint" style="display:block">Escalado el {{ esc.fecha_escalamiento|date:"d-m-Y H:i" }}{% if esc.escalado_por %} por {{ esc.escalado_por }}{% endif %}{% if esc.fecha_compromiso %} &middot; responder antes del {{ esc.fecha_compromiso|date:"d-m-Y" }}{% endif %}</p>
+          <p>{{ esc.motivo|linebreaksbr }}</p>
+          {% if esc.pendiente %}
+            <details class="inline-form" {% if respuesta_form.errors and respuesta_form.escalamiento_id.value|stringformat:"s" == esc.pk|stringformat:"s" %}open{% endif %}>
+              <summary>Registrar respuesta del area</summary>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="responder">
+                <input type="hidden" name="escalamiento_id" value="{{ esc.pk }}">
+                {% include "tickets/_campo.html" with campo=respuesta_form.respuesta %}
+                <button type="submit" class="btn-primary">Guardar respuesta</button>
+              </form>
+            </details>
+          {% else %}
+            <p><strong>Respuesta ({{ esc.fecha_respuesta|date:"d-m-Y H:i" }}):</strong> {{ esc.respuesta|linebreaksbr }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <details class="inline-form" {% if escalar_form.errors %}open{% endif %}>
+        <summary>Escalar a otra area</summary>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="escalar">
+          <div class="field-row">
+            {% include "tickets/_campo.html" with campo=escalar_form.area %}
+            {% include "tickets/_campo.html" with campo=escalar_form.fecha_compromiso %}
+          </div>
+          <div class="field-row">
+            {% include "tickets/_campo.html" with campo=escalar_form.responsable_nombre %}
+            {% include "tickets/_campo.html" with campo=escalar_form.responsable_email %}
+          </div>
+          {% include "tickets/_campo.html" with campo=escalar_form.motivo %}
+          <p class="hint" style="display:block">El ticket pasa a "Escalado a otra area" y se envia un correo al responsable.</p>
+          <button type="submit" class="btn-primary">Escalar</button>
+        </form>
+      </details>
+    </div>
   </section>
 
   <aside class="panel-card">
+    <h2 style="font-family: var(--font-display); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 1rem;">Notas de seguimiento</h2>
+    {% if notas %}
+      <ul class="timeline">
+        {% for nota in notas %}
+          <li>
+            <span class="timeline__when">{{ nota.fecha|date:"d-m-Y H:i" }}{% if nota.agente %} &middot; {{ nota.agente }}{% endif %}</span>
+            {{ nota.texto|linebreaksbr }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" style="margin-bottom: 2rem;">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="nota">
+      {% include "tickets/_campo.html" with campo=nota_form.texto %}
+      <button type="submit" class="btn-primary">Agregar nota</button>
+    </form>
+
     <h2 style="font-family: var(--font-display); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 1rem;">Historial</h2>
     <ul class="timeline">
       {% for evento in historial %}

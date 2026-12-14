@@ -178,6 +178,7 @@ a {
 .field input[type='text'],
 .field input[type='email'],
 .field input[type='password'],
+.field input[type='date'],
 .field select,
 .field textarea {
   width: 100%;
@@ -194,6 +195,7 @@ a {
 .field input[type='text']:focus-visible,
 .field input[type='email']:focus-visible,
 .field input[type='password']:focus-visible,
+.field input[type='date']:focus-visible,
 .field select:focus-visible,
 .field textarea:focus-visible {
   outline: none;
@@ -659,6 +661,8 @@ a {
 .badge.is-asignado { background: #eef1e4; color: #5b6b2f; }
 .badge.is-en_progreso { background: #eaf1fb; color: #2f5b8f; }
 .badge.is-esperando_usuario { background: #fbf1df; color: #93611c; }
+.badge.is-esperando_proveedor { background: #fbf1df; color: #93611c; }
+.badge.is-escalado { background: #f1e8f7; color: #6b3f8f; }
 .badge.is-resuelto { background: #e7f5ea; color: #2f7d43; }
 .badge.is-cerrado { background: #ececec; color: #666; }
 
@@ -948,6 +952,120 @@ a {
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--soil-soft);
+}
+
+/* --- bandejas: un frente de trabajo por pestana ------------------- */
+
+.bandejas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.bandeja {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--soil-soft);
+  text-decoration: none;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.bandeja:hover {
+  border-color: var(--brand);
+  color: var(--soil);
+}
+
+.bandeja.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--soil);
+}
+
+.bandeja__total {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--soil);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel-header h1 {
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+.btn-secondary {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  color: var(--brand);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  background: var(--brand-soft);
+}
+
+.vencido {
+  color: var(--clay-dark);
+  font-weight: 600;
+}
+
+.badge.is-vencido { background: var(--clay-soft); color: var(--clay-dark); }
+
+.subcard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.subcard p {
+  margin: 0.25rem 0;
+}
+
+.progress {
+  background: var(--paper-soft);
+  border-radius: 3px;
+  height: 10px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+
+.progress__fill {
+  height: 100%;
+  background: var(--brand);
+}
+
+details.inline-form > summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel-nav {
+  flex-wrap: wrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

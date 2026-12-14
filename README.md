@@ -13,10 +13,22 @@ El equipo de soporte necesitaba:
 ## Funcionalidades implementadas
 
 - **Formulario público de tickets** — sin login, el solicitante elige tipo (incidencia/requerimiento), categoría, área y describe el problema. La prioridad la infiere el sistema (no la elige el solicitante) para que no se abuse de "urgente".
-- **Panel interno de agentes** (login requerido) — listado con filtros, detalle de cada ticket, cambio de estado con historial completo, asignación de agente y registro de la solución aplicada.
+- **Panel interno de agentes** (login requerido) — listado con filtros, detalle de cada ticket, cambio de estado con historial completo, asignación de agente, notas de seguimiento y registro de la solución aplicada.
+- **Bandejas por frente de trabajo** — el panel agrupa el trabajo pendiente en 6 bandejas, cada una con su contador:
+  1. **Incidencias pendientes** — incidencias no resueltas ni cerradas.
+  2. **Solicitudes de usuarios** — requerimientos abiertos.
+  3. **Proyectos** — actividades de proyecto abiertas (página `/panel/proyectos/` con avance por proyecto).
+  4. **Proveedores** — tickets con proveedor asociado o en "Esperando proveedor" (página `/panel/proveedores/` con los casos abiertos de cada uno y su n° de caso).
+  5. **Tareas programadas** — tickets generados automáticamente por tareas recurrentes (página `/panel/tareas/`).
+  6. **Escaladas a otras áreas** — tickets derivados a otro departamento que aún no responde.
+
+  Cualquier ticket abierto que pasó su fecha compromiso (o su SLA si no tiene fecha) se marca como **Vencido**.
+- **Actividades internas** — `/panel/nueva/` permite al equipo de TI crear actividades de proyecto, casos con proveedores o tareas puntuales. No envían correos al solicitante ni encuesta CSAT.
+- **Escalamiento a otras áreas** — desde el detalle del ticket se deriva a un área con responsable y correo; el ticket pasa a "Escalado a otra área", se avisa por correo al responsable y, al registrar su respuesta, vuelve a "En progreso".
+- **Tareas programadas** — se definen en `/admin` (frecuencia diaria/semanal/mensual/trimestral/anual). El comando `manage.py generar_tareas_programadas`, que corre cada mañana como cron en Render, crea el ticket correspondiente y avanza la próxima fecha.
 - **Notificaciones por correo** (Mailchimp Transactional) — confirmación al crear el ticket, aviso en cada cambio de estado, e invitación a la encuesta de satisfacción al cerrar. Si no hay API key configurada, los envíos quedan solo registrados en el log (útil en desarrollo).
 - **Encuesta de satisfacción (CSAT)** — página pública con calificación de 1 a 5 estrellas, accesible por un link con token único (sin necesidad de login).
-- **Dashboard de KPI** — por mes: tickets resueltos, tiempo promedio de resolución (hábil, descontando el tiempo en "esperando al usuario"), % de cumplimiento de SLA, CSAT promedio, y distribución por área/tipo/prioridad.
+- **Dashboard de KPI** — por mes: tickets resueltos, tiempo promedio de resolución (hábil, descontando el tiempo esperando al usuario, a un proveedor o a otra área), % de cumplimiento de SLA, CSAT promedio, y distribución por área/tipo/prioridad. **Solo cuentan incidencias y requerimientos de usuarios**; las actividades internas (proyectos, tareas programadas, escalamientos) se muestran aparte y no afectan el KPI.
 - **Exportación del KPI a PDF** — mismo cálculo que el dashboard, listo para adjuntar como evidencia ante gerencia.
 
 ## Pendiente / fuera de alcance actual
@@ -48,7 +60,9 @@ tickets/
   models.py           # Ticket, HistorialEstado, EncuestaCSAT, ArticuloKB, catálogos...
   views.py            # formulario público, panel de agentes, KPI, encuesta
   forms.py
-  services.py         # inferir_prioridad, tiempo_habil_resolucion, calcular_kpis_mes
+  services.py         # inferir_prioridad, tiempo_habil_resolucion, calcular_kpis_mes,
+                      # generar_tareas_programadas, escalar_ticket
+  management/commands/generar_tareas_programadas.py   # lo corre el cron diario
   emails.py           # envío de notificaciones vía Mandrill
   admin.py
   migrations/
@@ -60,7 +74,10 @@ templates/
 
 ## Modelo de datos (resumen)
 
-- **Ticket** — entidad central: tipo, título, descripción, categoría, área, prioridad (inferida), estado, solicitante, fechas clave (creación, primera respuesta, resolución, cierre).
+- **Ticket** — entidad central: tipo (incidencia, requerimiento, actividad de proyecto, tarea programada), origen (formulario / interno), título, descripción, categoría, área, prioridad, estado, solicitante, fecha compromiso, proyecto y proveedor opcionales, fechas clave (creación, primera respuesta, resolución, cierre).
+- **Proyecto** / **Proveedor** / **TareaProgramada** — catálogos editables desde `/admin`, a los que se asocian los tickets.
+- **Escalamiento** — derivación de un ticket a otra área, con responsable, motivo, fecha compromiso y respuesta.
+- **NotaTicket** — bitácora de seguimiento sin cambio de estado (llamadas a proveedores, avances).
 - **HistorialEstado** — bitácora inmutable de cada cambio de estado; es la fuente de verdad para calcular tiempos y defender el KPI.
 - **Prioridad** — catálogo con SLA de primera respuesta y de resolución en horas.
 - **Categoria** / **AreaSolicitante** — catálogos editables desde `/admin`.

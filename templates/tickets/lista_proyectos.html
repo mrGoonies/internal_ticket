@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Proyectos - Panel de tickets{% endblock %}
+
+{% block content %}
+<section class="panel-card">
+  <div class="panel-header">
+    <div>
+      <p class="ticket-card__eyebrow">Actividades de proyectos</p>
+      <h1>Proyectos</h1>
+    </div>
+    {% if user.is_staff %}<a href="{% url 'admin:tickets_proyecto_add' %}" class="btn-secondary">+ Nuevo proyecto</a>{% endif %}
+  </div>
+
+  {% if proyectos %}
+    <div style="overflow-x: auto;">
+      <table class="ticket-table">
+        <thead>
+          <tr>
+            <th>Proyecto</th>
+            <th>Estado</th>
+            <th>Responsable</th>
+            <th>Avance</th>
+            <th>Actividades</th>
+            <th>Fin estimado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in proyectos %}
+            <tr>
+              <td><a href="{% url 'tickets:detalle_proyecto' pk=p.pk %}">{{ p.nombre }}</a></td>
+              <td>{{ p.get_estado_display }}</td>
+              <td>{{ p.responsable|default:"&mdash;" }}</td>
+              <td>
+                <div class="progress" role="img" aria-label="{{ p.pct }}% de avance"><div class="progress__fill" style="width: {{ p.pct }}%;"></div></div>
+              </td>
+              <td style="font-variant-numeric: tabular-nums;">{{ p.hechas }} / {{ p.total }}</td>
+              <td>{{ p.fecha_fin_estimada|date:"d-m-Y"|default:"&mdash;" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">Aun no hay proyectos. Se crean desde la administracion.</p>
+  {% endif %}
+</section>
+{% endblock %}

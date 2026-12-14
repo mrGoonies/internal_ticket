@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Proveedores - Panel de tickets{% endblock %}
+
+{% block content %}
+<section class="panel-card">
+  <div class="panel-header">
+    <div>
+      <p class="ticket-card__eyebrow">Seguimiento a proveedores</p>
+      <h1>Proveedores</h1>
+    </div>
+    {% if user.is_staff %}<a href="{% url 'admin:tickets_proveedor_add' %}" class="btn-secondary">+ Nuevo proveedor</a>{% endif %}
+  </div>
+
+  {% for prov in proveedores %}
+    <div class="subcard">
+      <div class="panel-header" style="margin-bottom: 0.5rem;">
+        <div>
+          <strong>{{ prov.nombre }}</strong>{% if prov.servicio %} &middot; {{ prov.servicio }}{% endif %}
+          <p class="hint" style="display:block">
+            {{ prov.contacto_nombre|default:"Sin contacto" }}
+            {% if prov.contacto_email %} &middot; <a href="mailto:{{ prov.contacto_email }}">{{ prov.contacto_email }}</a>{% endif %}
+            {% if prov.telefono %} &middot; {{ prov.telefono }}{% endif %}
+          </p>
+        </div>
+        <a href="{% url 'tickets:crear_actividad' %}?proveedor={{ prov.pk }}" class="btn-secondary">+ Registrar caso</a>
+      </div>
+      {% if prov.casos_abiertos %}
+        <div style="overflow-x: auto;">
+          <table class="ticket-table">
+            <thead><tr><th>Codigo</th><th>Titulo</th><th>Caso proveedor</th><th>Estado</th><th>Compromiso</th></tr></thead>
+            <tbody>
+              {% for t in prov.casos_abiertos %}
+                <tr>
+                  <td><a href="{% url 'tickets:detalle_ticket' codigo=t.codigo %}">{{ t.codigo }}</a></td>
+                  <td>{{ t.titulo }}</td>
+                  <td>{{ t.caso_proveedor|default:"&mdash;" }}</td>
+                  <td><span class="badge is-{{ t.estado|lower }}">{{ t.get_estado_display }}</span></td>
+                  <td>
+                    {{ t.fecha_compromiso|date:"d-m-Y"|default:"&mdash;" }}
+                    {% if t.vencido %}<span class="badge is-vencido">Vencido</span>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="hint" style="display:block">Sin casos abiertos.</p>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="empty-state">Aun no hay proveedores registrados. Se crean desde la administracion.</p>
+  {% endfor %}
+</section>
+{% endblock %}

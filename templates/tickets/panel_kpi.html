@@ -25,7 +25,7 @@
     <div class="stat-tile">
       <p class="stat-tile__label">Tiempo promedio de resolucion</p>
       <p class="stat-tile__value">{% if promedio_horas %}{{ promedio_horas|floatformat:1 }} h{% else %}&mdash;{% endif %}</p>
-      <p class="stat-tile__hint">Habil, sin contar espera al usuario</p>
+      <p class="stat-tile__hint">Habil, sin contar esperas de terceros</p>
     </div>
     <div class="stat-tile">
       <p class="stat-tile__label">Cumplimiento SLA</p>
@@ -50,6 +50,25 @@
     <div class="stat-tile stat-tile--flat">
       <p class="stat-tile__label">Requerimientos resueltos</p>
       <p class="stat-tile__value">{{ total_requerimientos }}</p>
+    </div>
+  </div>
+
+  <div class="detail-block">
+    <h2>Actividades internas (no cuentan para el KPI)</h2>
+    <div class="stat-row">
+      <div class="stat-tile stat-tile--flat">
+        <p class="stat-tile__label">Actividades de proyecto resueltas</p>
+        <p class="stat-tile__value">{{ actividades_internas.proyecto }}</p>
+      </div>
+      <div class="stat-tile stat-tile--flat">
+        <p class="stat-tile__label">Tareas programadas resueltas</p>
+        <p class="stat-tile__value">{{ actividades_internas.tarea_programada }}</p>
+      </div>
+      <div class="stat-tile stat-tile--flat">
+        <p class="stat-tile__label">Escalamientos a otras areas</p>
+        <p class="stat-tile__value">{{ actividades_internas.escalamientos_creados }}</p>
+        <p class="stat-tile__hint">{{ actividades_internas.escalamientos_respondidos }} respondido{{ actividades_internas.escalamientos_respondidos|pluralize }} en el mes</p>
+      </div>
     </div>
   </div>
 

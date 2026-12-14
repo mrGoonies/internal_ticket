@@ -54,6 +54,10 @@ def notificar_ticket_creado(ticket):
 
 
 def notificar_cambio_estado(ticket):
+    # Las actividades internas (proyectos, tareas programadas, tickets creados
+    # por TI) no tienen un solicitante externo a quien avisar.
+    if ticket.es_interno or not ticket.solicitante_email:
+        return
     _enviar(
         ticket.solicitante_email,
         f'Tu ticket {ticket.codigo} cambio a {ticket.get_estado_display()}',
@@ -69,4 +73,18 @@ def notificar_encuesta_csat(encuesta):
         f'Como fue tu experiencia con el ticket {encuesta.ticket.codigo}?',
         'emails/encuesta_csat.html',
         {'ticket': encuesta.ticket, 'url_encuesta': url_encuesta},
+    )
+
+
+def notificar_escalamiento(escalamiento):
+    ticket = escalamiento.ticket
+    _enviar(
+        escalamiento.responsable_email,
+        f'Soporte TI requiere apoyo de {escalamiento.area}: {ticket.codigo}',
+        'emails/escalamiento.html',
+        {
+            'escalamiento': escalamiento,
+            'ticket': ticket,
+            'contacto_soporte': settings.SOPORTE_TEAM_EMAIL or settings.EMAIL_FROM_ADDRESS,
+        },
     )

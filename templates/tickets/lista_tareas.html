@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Tareas programadas - Panel de tickets{% endblock %}
+
+{% block content %}
+<section class="panel-card">
+  <div class="panel-header">
+    <div>
+      <p class="ticket-card__eyebrow">Mantenciones recurrentes</p>
+      <h1>Tareas programadas</h1>
+    </div>
+    {% if user.is_staff %}<a href="{% url 'admin:tickets_tareaprogramada_add' %}" class="btn-secondary">+ Nueva tarea</a>{% endif %}
+  </div>
+  <p class="hint" style="display:block; margin-bottom: 1rem;">
+    Cada dia se genera automaticamente un ticket por cada tarea activa cuya proxima ejecucion ya llego.
+    Los tickets generados aparecen en la bandeja <a href="{% url 'tickets:lista_tickets' %}?bandeja=programadas">Tareas programadas</a>.
+  </p>
+
+  {% if tareas %}
+    <div style="overflow-x: auto;">
+      <table class="ticket-table">
+        <thead>
+          <tr><th>Tarea</th><th>Frecuencia</th><th>Proxima ejecucion</th><th>Plazo</th><th>Asignado</th><th>Ultimo ticket</th><th>Activa</th></tr>
+        </thead>
+        <tbody>
+          {% for t in tareas %}
+            <tr>
+              <td>{% if user.is_staff %}<a href="{% url 'admin:tickets_tareaprogramada_change' t.pk %}">{{ t.titulo }}</a>{% else %}{{ t.titulo }}{% endif %}</td>
+              <td>{{ t.get_frecuencia_display }}</td>
+              <td>{{ t.proxima_ejecucion|date:"d-m-Y" }}</td>
+              <td>{{ t.dias_para_completar }} dia{{ t.dias_para_completar|pluralize }}</td>
+              <td>{{ t.agente_asignado|default:"Sin asignar" }}</td>
+              <td>{{ t.ultima_generacion|date:"d-m-Y"|default:"&mdash;" }}</td>
+              <td>{% if t.activa %}Si{% else %}No{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">Aun no hay tareas programadas. Se crean desde la administracion.</p>
+  {% endif %}
+</section>
+{% endblock %}

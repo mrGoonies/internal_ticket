@@ -1,0 +1,14 @@
+{% extends "emails/base_email.html" %}
+
+{% block eyebrow %}{{ ticket.codigo }} &middot; Escalamiento{% endblock %}
+{% block titulo %}Necesitamos el apoyo de {{ escalamiento.area.nombre }}{% endblock %}
+
+{% block cuerpo %}
+<p>Hola {{ escalamiento.responsable_nombre }},</p>
+<p>El equipo de soporte TI esta atendiendo el caso <strong>{{ ticket.titulo }}</strong> ({{ ticket.codigo }}) y para avanzar necesita una gestion de tu area:</p>
+<p style="border-left:3px solid #006547;padding-left:12px;margin:16px 0;">{{ escalamiento.motivo|linebreaksbr }}</p>
+{% if escalamiento.fecha_compromiso %}
+  <p><strong>Fecha comprometida:</strong> {{ escalamiento.fecha_compromiso|date:"d-m-Y" }}</p>
+{% endif %}
+<p>Cuando tengas una respuesta, escribe a <a href="mailto:{{ contacto_soporte }}">{{ contacto_soporte }}</a> mencionando el codigo {{ ticket.codigo }}.</p>
+{% endblock %}

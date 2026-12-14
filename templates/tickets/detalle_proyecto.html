@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proyecto.nombre }} - Proyectos{% endblock %}
+
+{% block content %}
+<p style="margin-bottom: 1rem;"><a href="{% url 'tickets:lista_proyectos' %}">&larr; Volver a proyectos</a></p>
+
+<section class="panel-card">
+  <div class="panel-header">
+    <div>
+      <p class="ticket-card__eyebrow">Proyecto &middot; {{ proyecto.get_estado_display }}</p>
+      <h1>{{ proyecto.nombre }}</h1>
+    </div>
+    <a href="{% url 'tickets:crear_actividad' %}?tipo=PROYECTO&proyecto={{ proyecto.pk }}" class="btn-secondary">+ Nueva actividad</a>
+  </div>
+
+  {% if proyecto.descripcion %}<div class="detail-block"><p>{{ proyecto.descripcion|linebreaksbr }}</p></div>{% endif %}
+  <div class="detail-block">
+    <p>
+      Responsable: {{ proyecto.responsable|default:"&mdash;" }}<br>
+      Inicio: {{ proyecto.fecha_inicio|date:"d-m-Y" }}{% if proyecto.fecha_fin_estimada %} &middot; Fin estimado: {{ proyecto.fecha_fin_estimada|date:"d-m-Y" }}{% endif %}
+    </p>
+  </div>
+
+  {% if actividades %}
+    <div style="overflow-x: auto;">
+      <table class="ticket-table">
+        <thead>
+          <tr><th>Codigo</th><th>Actividad</th><th>Estado</th><th>Prioridad</th><th>Asignado</th><th>Compromiso</th></tr>
+        </thead>
+        <tbody>
+          {% for t in actividades %}
+            <tr>
+              <td><a href="{% url 'tickets:detalle_ticket' codigo=t.codigo %}">{{ t.codigo }}</a></td>
+              <td>{{ t.titulo }}</td>
+              <td><span class="badge is-{{ t.estado|lower }}">{{ t.get_estado_display }}</span></td>
+              <td><span class="badge is-{{ t.prioridad.nombre|lower }}">{{ t.prioridad.nombre }}</span></td>
+              <td>{{ t.agente_asignado|default:"Sin asignar" }}</td>
+              <td>
+                {{ t.fecha_compromiso|date:"d-m-Y"|default:"&mdash;" }}
+                {% if t.vencido %}<span class="badge is-vencido">Vencido</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">Este proyecto aun no tiene actividades.</p>
+  {% endif %}
+</section>
+{% endblock %}

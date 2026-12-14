@@ -108,7 +108,7 @@
       <td class="summary-box">
         <p class="summary-label">Tiempo promedio resolucion</p>
         <p class="summary-value">{% if promedio_horas %}{{ promedio_horas|floatformat:1 }} h{% else %}&mdash;{% endif %}</p>
-        <p class="summary-hint">Habil, sin espera al usuario</p>
+        <p class="summary-hint">Habil, sin esperas de terceros</p>
       </td>
       <td class="summary-box">
         <p class="summary-label">Cumplimiento SLA</p>
@@ -128,6 +128,14 @@
     <tr><th>Tipo</th><th>Resueltos en el periodo</th></tr>
     <tr><td>Incidencias</td><td>{{ total_incidencias }}</td></tr>
     <tr><td>Requerimientos</td><td>{{ total_requerimientos }}</td></tr>
+  </table>
+
+  <h2>Actividades internas (no cuentan para el KPI)</h2>
+  <table>
+    <tr><th>Actividad</th><th>En el periodo</th></tr>
+    <tr><td>Actividades de proyecto resueltas</td><td>{{ actividades_internas.proyecto }}</td></tr>
+    <tr><td>Tareas programadas resueltas</td><td>{{ actividades_internas.tarea_programada }}</td></tr>
+    <tr><td>Escalamientos a otras areas (creados / respondidos)</td><td>{{ actividades_internas.escalamientos_creados }} / {{ actividades_internas.escalamientos_respondidos }}</td></tr>
   </table>
 
   <h2>Por area solicitante</h2>
@@ -185,6 +193,6 @@
     {% endfor %}
   </table>
 
-  <p class="footer-note">Reporte generado automaticamente por la mesa de ayuda TI. Los tiempos de resolucion excluyen el tiempo en estado "esperando al usuario".</p>
+  <p class="footer-note">Reporte generado automaticamente por la mesa de ayuda TI. Solo incluye incidencias y requerimientos de usuarios. Los tiempos de resolucion excluyen el tiempo en espera del usuario, de un proveedor o de otra area.</p>
 </body>
 </html>
